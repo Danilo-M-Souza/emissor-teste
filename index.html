@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo do emissor</title>
+<meta name="claude:search" content="Protótipo clicável de um emissor de NF-e para microempresas do Simples Nacional. A pessoa escolhe o cliente, adiciona produtos, confere e simula o envio, vê uma rejeição explicada em português simples, repete notas, importa planilhas e XML e prepara o pacote do contador. Aplicativo em rosa claro e verde petróleo, com dados de exemplo e sem valor fiscal.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fffaf8,#2a201c);--ink:light-dark(#1a1817,#f8ece7);--mut:light-dark(#62524d,#c4aea6);--line:light-dark(#e6c3b9,#4a3a34);--teal:light-dark(#0d7680,#5cc3cc);--on:light-dark(#ffffff,#10201f);--field:light-dark(#0d7680,#0b4f56);--red:light-dark(#990f3d,#ff9db8);--soft:light-dark(#fbd0c5,#3a2b25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:800;letter-spacing:-.02em;outline:0}h2{font-size:20px;line-height:1.2;font-weight:800}
+small,.m{color:var(--mut);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1.5px solid var(--teal);background:none;color:var(--teal);border-radius:8px;padding:8px 16px;font-weight:600}
+button.p{background:var(--teal);color:var(--on)}button.r{border-color:var(--red);color:var(--red)}button.t{border-color:transparent;padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+input,select,textarea{width:100%;min-height:46px;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);padding:9px 12px}
+label{display:block;font-weight:600;font-size:14px}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.st{display:grid;gap:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{min-height:100%;display:grid;grid-template-columns:210px minmax(0,1fr)}
+nav{background:var(--field);color:#fff;padding:24px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;height:100dvh}
+nav b{font-size:24px;font-weight:800;padding:0 12px 18px;letter-spacing:-.02em}
+nav button{border:0;color:#fff;text-align:left;display:flex;gap:12px;align-items:center;padding:10px 12px}
+nav button[aria-current]{background:#fff;color:#0b4f56}nav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{padding:20px max(4vw,16px) 60px;max-width:1080px;width:100%}
+.demo{font-size:14px;color:var(--red);font-weight:600;margin-bottom:22px}
+@media(max-width:760px){#app{display:block}nav{position:fixed;inset:auto 0 0;height:auto;flex-direction:row;padding:6px 6px max(6px,env(safe-area-inset-bottom,0px));z-index:5}nav b{display:none}nav button{flex:1;flex-direction:column;gap:2px;font-size:13px;padding:6px 2px;align-items:center}main{padding-bottom:110px}}
+</style>
+<div id="app">
+<nav aria-label="Principal"></nav>
+<main><p class="demo">Protótipo com dados de exemplo. Nada é enviado à Sefaz e nenhuma nota tem valor fiscal.</p><div id="v"></div></main>
+</div>
+<style>
+.hero{background:var(--field);color:#fff;border-radius:14px;padding:clamp(20px,4vw,34px);display:flex;gap:20px;justify-content:space-between;align-items:end;flex-wrap:wrap;margin:18px 0 28px}
+.hero p{font-size:15px}.hero strong{display:block;font-size:clamp(34px,7vw,56px);line-height:1.05;font-weight:800;letter-spacing:-.03em}
+.hero button{background:#fff;color:#0b4f56;border-color:#fff;font-size:18px;min-height:56px;padding-inline:28px}
+.it>.n{text-align:right}.list{border-top:2px solid var(--ink);margin-top:12px}.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.it button.nm{border:0;padding:0;color:var(--ink);text-align:left;min-height:44px;line-height:1.35}.it .ac{display:flex;gap:6px;justify-content:end;align-items:center;flex-wrap:wrap}
+.s{font-size:14px;font-weight:600}.s.ok{color:var(--teal)}.s.bad{color:var(--red)}.s.off{color:var(--mut)}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:18px 0 24px}.steps li{flex:1;border-top:6px solid var(--soft);padding-top:7px;font-size:14px;font-weight:600;color:var(--mut)}.steps .on{border-color:var(--teal);color:var(--ink)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.pick button{border-color:var(--line);color:var(--ink);background:var(--card);text-align:left;padding:13px 15px}.pick button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}.pick small{display:block;font-weight:400}
+.box{background:var(--card);border-radius:12px;padding:clamp(16px,3vw,24px)}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.bar{display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap}.bar .p{flex:0 1 260px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 84px 120px 110px 44px;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}.item button{padding:0}.item .n{padding-bottom:11px;text-align:right;font-weight:600}.item>div{padding-bottom:4px}
+@media(max-width:600px){.item{grid-template-columns:90px minmax(0,1fr) 44px}.item>div{grid-column:1/-1;padding:0}.item .n{grid-row:3;grid-column:1/-1;padding:0}}
+.tot{display:flex;justify-content:space-between;font-size:24px;font-weight:800;padding-top:14px}
+dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:7px 14px;margin:0}dt{color:var(--mut)}dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--teal)}
+.err{background:light-dark(#990f3d,#6d0f30);color:#fff;border-radius:14px;padding:clamp(20px,4vw,32px)}.err h1{margin-bottom:12px}.err small{color:#fff}
+.done{background:var(--field);color:#fff;border-radius:14px;padding:clamp(20px,4vw,32px)}
+.prog{list-style:none;padding:0;margin:22px 0;display:grid;gap:14px;font-size:19px}.prog li{color:var(--mut)}.prog .on{color:var(--ink);font-weight:600}
+.msg{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:14px;font-size:15px;overflow-wrap:anywhere}
+.em{padding:24px 0;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:92px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;z-index:9;width:max-content;max-width:90vw}#toast:empty{display:none}
+</style>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s),V=$('#v'),KEY='emissor-proto-1';
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const cents=s=>{s=String(s).replace(/[^\d.,]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return Math.round((parseFloat(s)||0)*100)};
+const dec=c=>(c/100).toFixed(2).replace('.',',');
+const num=s=>parseFloat(String(s).replace(',','.'))||0;
+const dig=s=>String(s??'').replace(/\D/g,'');
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const fd=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const fncm=s=>{s=dig(s);return s.length==8?s.slice(0,4)+'.'+s.slice(4,6)+'.'+s.slice(6):s};
+const id=()=>Math.random().toString(36).slice(2,9);
+const UF='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const BAD={'69120099':'69120000'};
+const OPS={venda:['Venda','Vendi um produto'],devolucao:['Devolução','Vou devolver ao fornecedor'],conserto:['Conserto','Vou mandar algo para consertar']};
+const TP={rev:'Compro pronto e revendo',fab:'Eu mesmo fabrico',st:'Revendo, com ICMS já pago (ST)'};
+const PAY=['Pix','Dinheiro','Cartão de crédito','Cartão de débito','Boleto'];
+const DAY=864e5,EM=/^\S+@\S+\.\S+$/;
+function seed(){
+ const now=Date.now();
+ const clients=[['c1','Papelaria Horizonte','00.000.000/0001-01','Campinas','SP',1,'compras@horizonte.exemplo.com'],['c2','Mercado Boa Praça','00.000.000/0001-02','São Paulo','SP',1],['c3','Marina Lopes','000.000.000-03','Curitiba','PR',0,'marina@exemplo.com'],['c4','Distribuidora Serra Azul','00.000.000/0001-04','Belo Horizonte','MG',1]].map(([id,nome,doc,cid,uf,ie,email])=>({id,nome,doc,cid,uf,ie:!!ie,email:email||''}));
+ const products=[['p1','Camiseta de algodão','61091000',3990,'rev'],['p2','Caneca de cerâmica','69120099',2850,'rev'],['p3','Caderno 96 folhas','48202000',1690,'rev'],['p4','Vela aromática artesanal','34060000',3200,'fab']].map(([id,nome,ncm,preco,tipo])=>({id,nome,ncm,preco,tipo,un:'UN'}));
+ const N=(n,ago,cli,its,status,pay)=>({id:'n'+n,num:n,t:now-ago*DAY,op:'venda',cli,items:its.map(([p,q])=>({p,q,preco:products.find(x=>x.id==p).preco})),frete:0,pay,status});
+ return{clients,products,next:19,notes:[N(18,.1,'c1',[['p3',40]],'ok','Boleto'),N(17,1.2,'c2',[['p2',12]],'bad','Pix'),N(16,3,'c3',[['p1',2],['p4',1]],'ok','Cartão de crédito'),N(15,6,'c4',[['p4',30]],'ok','Boleto'),N(14,34,'c1',[['p3',25]],'ok','Pix')]}
+}
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}if(!D||!D.notes)D=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
+let S={v:'inicio',q:''},dr=null,tt,run=0;
+const C=i=>D.clients.find(x=>x.id==i)||{nome:'Cliente',uf:'SP'},P=i=>D.products.find(x=>x.id==i)||{nome:'Produto',ncm:'',tipo:'rev',un:'UN'},N=i=>D.notes.find(x=>x.id==i);
+const total=n=>n.items.reduce((a,i)=>a+Math.round(i.q*i.preco),0)+n.frete;
+const toast=m=>{$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)};
+function fiscal(op,p,c){
+ const f=c.uf!='SP',a=f?'6':'5';
+ if(op=='conserto')return[a+'915','400'];
+ if(op=='devolucao')return[a+({rev:'202',fab:'201',st:'411'}[p.tipo]),'900'];
+ if(f&&!c.ie)return[p.tipo=='fab'?'6107':'6108','102'];
+ return p.tipo=='st'?[f?'6404':'5405','500']:[a+(p.tipo=='fab'?'101':'102'),'102'];
+}
+const I={inicio:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',clientes:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',produtos:'<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>',contador:'<path d="M4 7h16v13H4zM9 7V4h6v3M4 13h16"/>'};
+const L={inicio:'Notas',clientes:'Clientes',produtos:'Produtos',contador:'Contador'};
+const ST={ok:['ok','Autorizada'],bad:['bad','Precisa corrigir'],can:['off','Cancelada']};
+const opt=(o,v)=>o.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${e(a)}"${a==v?' selected':''}>${e(b)}</option>`}).join('');
+const search=(ph)=>`<input id="q" type="search" placeholder="${ph}" aria-label="${ph}" value="${e(S.q)}">`;
+const hit=(...a)=>norm(a.join(' ')).includes(norm(S.q));
+const W={
+inicio(){
+ const d=new Date(),m=D.notes.filter(n=>{const x=new Date(n.t);return n.status=='ok'&&n.op=='venda'&&x.getMonth()==d.getMonth()&&x.getFullYear()==d.getFullYear()});
+ const l=D.notes.filter(n=>hit(C(n.cli).nome,n.num,ST[n.status][1]));
+ return`<h1 tabindex="-1">Suas notas</h1><div class="hero"><div><p>Vendas com nota em ${d.toLocaleDateString('pt-BR',{month:'long'})}</p><strong class="n">${R(m.reduce((a,n)=>a+total(n),0))}</strong><p>${m.length} ${m.length==1?'nota autorizada':'notas autorizadas'}</p></div><button data-a="nova">Emitir nota</button></div>
+ ${dr?`<div class="box row sp" style="margin-bottom:24px"><span>Você tem uma nota pela metade.</span><button data-a="go" data-i="emitir">Continuar</button></div>`:''}
+ ${search('Buscar por cliente, número ou situação')}<div class="list">${l.map(n=>`<div class="it"><button class="nm" data-a="ver" data-i="${n.id}">${e(C(n.cli).nome)}<br><small>Nº ${n.num}, ${fd(n.t)}</small></button><b class="n">${R(total(n))}</b><span class="s ${ST[n.status][0]}">${ST[n.status][1]}</span><div class="ac">${n.status=='bad'?`<button class="r" data-a="corrigir" data-i="${n.id}">Corrigir</button>`:`<button data-a="repetir" data-i="${n.id}">Repetir</button>`}</div></div>`).join('')||'<p class="em">Nenhuma nota encontrada.</p>'}</div>`},
+emitir(){
+ const s=dr.step,c=C(dr.cli);
+ const head=`<h1 tabindex="-1">${['Para quem é a nota?','O que vai na nota?','Confira antes de enviar'][s-1]}</h1><ol class="steps">${['Cliente','Produtos','Conferir'].map((x,i)=>`<li${i<s?' class="on"':''}${i==s-1?' aria-current="step"':''}>${x}</li>`).join('')}</ol>`;
+ if(s==1)return head+`<div class="st"><div class="pick">${Object.entries(OPS).map(([k,o])=>`<button data-a="op" data-i="${k}" aria-pressed="${dr.op==k}">${o[0]}<small>${o[1]}</small></button>`).join('')}</div>
+ ${dr.op=='devolucao'?`<div class="box st"><label>Chave da nota de compra, com 44 números<input id="ref" inputmode="numeric" value="${e(dr.ref||'')}" data-f="ref"></label><div class="row"><small style="flex:1 1 200px">Fica embaixo do código de barras da nota que o fornecedor te mandou.</small><button class="t" data-a="refex">Usar chave de exemplo</button></div></div>`:''}
+ <div class="row"><div style="flex:1 1 200px">${search('Buscar por nome, CPF ou CNPJ')}</div><button data-a="novocli">Novo cliente</button></div>
+ <div class="pick">${D.clients.filter(x=>hit(x.nome,x.doc,dig(x.doc))).map(x=>`<button data-a="cli" data-i="${x.id}" aria-pressed="${dr.cli==x.id}">${e(x.nome)}<small>${e(x.cid)}, ${e(x.uf)}</small></button>`).join('')||'<p class="em">Ninguém com esse nome ainda.</p>'}</div></div>
+ <div class="bar"><button class="t" data-a="sair">Guardar e sair</button><button class="p" data-a="passo" data-i="2">Continuar</button></div>`;
+ if(s==2)return head+`<div class="st"><div>${rows()||'<p class="em">Toque em um produto abaixo para colocar na nota.</p>'}<div class="tot"><span>Total</span><span class="n" data-tot>${R(total(dr))}</span></div></div>
+ <div class="row"><div style="flex:1 1 200px">${search('Buscar produto')}</div><button data-a="novopro">Novo produto</button></div>
+ <div class="pick">${D.products.filter(x=>hit(x.nome,x.ncm)).map(x=>`<button data-a="add" data-i="${x.id}">${e(x.nome)}<small>${R(x.preco)}, tocar para adicionar</small></button>`).join('')||'<p class="em">Nenhum produto com esse nome ainda.</p>'}</div></div>
+ <div class="bar"><button data-a="passo" data-i="1">Voltar</button><button class="p" data-a="passo" data-i="3">Conferir nota</button></div>`;
+ return head+`<div class="st"><div class="box st"><div class="row sp"><h2>${OPS[dr.op][0]} para ${e(c.nome)}</h2><button class="t" data-a="passo" data-i="1">Trocar</button></div><dl><dt>CPF ou CNPJ</dt><dd>${e(c.doc)}</dd><dt>Cidade</dt><dd>${e(c.cid)}, ${e(c.uf)}</dd>${dr.op=='devolucao'?`<dt>Nota de compra</dt><dd>${e(dr.ref)}</dd>`:''}</dl></div>
+ <div class="box st"><div class="row sp"><h2>Produtos</h2><button class="t" data-a="passo" data-i="2">Adicionar outro</button></div><div>${rows()}</div><div class="g"><label>Frete (R$)<input id="fr" inputmode="decimal" value="${dec(dr.frete)}" data-f="frete"></label>${dr.op=='venda'?`<label>Como o cliente paga<select id="pay" data-f="pay">${opt(PAY,dr.pay)}</select></label>`:'<p class="m" style="align-self:end">Esta operação sai como “sem pagamento”.</p>'}</div><div class="tot"><span>Total</span><span class="n" data-tot>${R(total(dr))}</span></div></div>
+ <div class="box st"><h2>Envio para o cliente</h2><label>E-mail que recebe o PDF e o XML<input id="mailc" type="email" value="${e(c.email||'')}" data-f="email"></label><p class="m">Vem do cadastro. Se você mudar aqui, o cadastro também muda. Deixe vazio para não enviar.</p></div>
+ <div class="box"><details><summary>Ver os códigos que o sistema escolheu</summary><dl>${dr.items.map(i=>{const p=P(i.p),f=fiscal(dr.op,p,c);return`<dt>${e(p.nome)}</dt><dd>CFOP ${f[0]}, CSOSN ${f[1]}, NCM ${e(fncm(p.ncm))}</dd>`}).join('')}<dt>IBS e CBS</dt><dd>A partir de março de 2027</dd></dl><p class="m" style="margin-top:12px">São sugestões de demonstração. No sistema real, seu contador confirma estas regras uma vez.</p></details></div></div>
+ <div class="bar"><button data-a="passo" data-i="2">Voltar</button><button class="p" data-a="enviar">Enviar nota</button></div>`},
+enviando(){return`<h1 tabindex="-1">Enviando sua nota</h1><ol class="prog">${['Conferindo os dados','Assinando com o certificado','Esperando a resposta da Sefaz'].map((x,i)=>`<li class="${i<=S.k?'on':''}">${x}${i<S.k?' ✓':i==S.k?'…':''}</li>`).join('')}</ol><p class="m">Simulação. No sistema real, se a internet cair aqui, a nota fica guardada e não sai em dobro.</p>`},
+erro(){
+ const n=N(S.i),b=n.items.map(i=>P(i.p)).find(p=>BAD[p.ncm]);
+ if(!b)return`<h1 tabindex="-1">Pronto para reenviar</h1><div class="bar"><button class="p" data-a="reenviar">Reenviar nota</button></div>`;
+ return`<div class="err"><h1 tabindex="-1">O código de um produto não existe</h1><p>A Sefaz não aceitou a nota ${n.num}. O NCM do produto <b>${e(b.nome)}</b> não está na tabela oficial. Corrija o código abaixo e reenvie com o mesmo número.</p><p style="margin-top:12px"><small>Rejeição 778, NCM inexistente</small></p></div>
+ <div class="box st" style="margin-top:18px"><label>NCM correto, com 8 números<input id="ncmfix" inputmode="numeric" value="${fncm(BAD[b.ncm])}"></label><p class="m">Sugestão de exemplo para louça de cerâmica. O código antigo era ${fncm(b.ncm)}. A correção fica salva no produto.</p></div>
+ <div class="bar"><button data-a="go" data-i="inicio">Deixar para depois</button><button class="p" data-a="fix" data-i="${b.id}">Corrigir e reenviar</button></div>`},
+pronta(){const n=N(S.i);return`<div class="done"><h1 tabindex="-1">Nota ${n.num} autorizada</h1><p style="margin-top:10px">${e(C(n.cli).nome)}, <span class="n">${R(total(n))}</span></p><p style="margin-top:10px">${n.mail?`Simulado: PDF e XML enviados para ${e(n.mail)}`:'Este cliente não tem e-mail, então nada foi enviado.'}</p></div><div class="bar" style="justify-content:start"><button class="p" data-a="zap" data-i="${n.id}">Mandar para o cliente</button><button data-a="ver" data-i="${n.id}">Ver a nota</button><button data-a="nova">Emitir outra</button></div>`},
+ver(){
+ const n=N(S.i),c=C(n.cli),h=(Date.now()-n.t)/36e5;
+ return`<button class="t" data-a="go" data-i="inicio">Voltar às notas</button><div class="row sp" style="margin:8px 0 18px"><h1 tabindex="-1">Nota ${n.num}</h1><span class="s ${ST[n.status][0]}">${ST[n.status][1]}</span></div>
+ <div class="box st"><dl><dt>Operação</dt><dd>${OPS[n.op][0]}</dd><dt>Cliente</dt><dd>${e(c.nome)}</dd><dt>CPF ou CNPJ</dt><dd>${e(c.doc)}</dd><dt>Data</dt><dd>${new Date(n.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</dd><dt>Série</dt><dd>2</dd><dt>Pagamento</dt><dd>${e(n.op=='venda'?n.pay:'Sem pagamento')}</dd>${n.items.map(i=>`<dt>${String(i.q).replace('.',',')} × ${e(P(i.p).nome)}</dt><dd class="n">${R(Math.round(i.q*i.preco))}</dd>`).join('')}${n.frete?`<dt>Frete</dt><dd class="n">${R(n.frete)}</dd>`:''}${n.mail&&n.status!='bad'?`<dt>E-mail (simulado)</dt><dd>${e(n.mail)}</dd>`:''}${n.just?`<dt>Motivo do cancelamento</dt><dd>${e(n.just)}</dd>`:''}</dl><div class="tot"><span>Total</span><span class="n">${R(total(n))}</span></div></div>
+ <div class="bar" style="justify-content:start">${n.status=='bad'?`<button class="p" data-a="corrigir" data-i="${n.id}">Corrigir</button>`:''}${n.status=='ok'?`<button class="p" data-a="zap" data-i="${n.id}">Mandar para o cliente</button>`:''}${n.status!='bad'?`<button data-a="repetir" data-i="${n.id}">Repetir nota</button>`:''}${n.status=='ok'&&!S.can?'<button class="r" data-a="can">Cancelar nota</button>':''}</div>
+ ${S.can&&n.status=='ok'?`<div class="box st" style="margin-top:18px">${h<24?`<h2>Por que cancelar?</h2><label>Motivo, com pelo menos 15 letras<textarea id="just" rows="2"></textarea></label><p class="m">Só vale se a mercadoria ainda não saiu. Depois de cancelada, a nota não volta.</p><div class="row"><button class="r" data-a="cancela" data-i="${n.id}">Cancelar a nota ${n.num}</button><button class="t" data-a="nocan">Manter a nota</button></div>`:`<h2>Passou do prazo de 24 horas</h2><p>O cancelamento comum não vale mais para esta nota. Fale com seu contador: em geral se resolve com uma nota de devolução ou um pedido fora do prazo.</p>`}</div>`:''}`},
+zap(){const n=N(S.i);return`<button class="t" data-a="ver" data-i="${n.id}">Voltar à nota</button><h1 tabindex="-1" style="margin:8px 0 18px">Mandar para o cliente</h1><div class="st"><div class="msg" id="msg">Olá, ${e(C(n.cli).nome)}! Segue a nota fiscal nº ${n.num}, no valor de ${R(total(n))}. O PDF e o XML estão em anexo. Obrigado pela compra!</div><p class="m">No sistema real, abre o WhatsApp ou o e-mail já com PDF e XML. Aqui você pode copiar o texto para ver como fica.</p><label>E-mail do cliente<input id="mz" type="email" value="${e(C(n.cli).email||'')}"></label><div class="row"><button class="p" data-a="email" data-i="${n.id}">Simular envio por e-mail</button><button data-a="copia">Copiar mensagem</button></div></div>`},
+clientes(){return`<div class="row sp"><h1 tabindex="-1">Clientes</h1><div class="row"><button class="p" data-a="novocli">Novo cliente</button></div></div><div style="margin-top:18px">${search('Buscar por nome, CPF ou CNPJ')}</div><div class="list">${D.clients.filter(x=>hit(x.nome,x.doc,dig(x.doc))).map(x=>`<div class="it"><div><b>${e(x.nome)}</b><br><small>${e([x.doc,x.cid,x.uf].filter(Boolean).join(', '))}<br>${e(x.email||'Sem e-mail')}</small></div><button data-a="edcli" data-i="${x.id}">Editar</button></div>`).join('')||'<p class="em">Nenhum cliente encontrado.</p>'}</div>${imp()}`},
+produtos(){return`<div class="row sp"><h1 tabindex="-1">Produtos</h1><button class="p" data-a="novopro">Novo produto</button></div><div style="margin-top:18px">${search('Buscar produto ou NCM')}</div><div class="list">${D.products.filter(x=>hit(x.nome,x.ncm)).map(x=>`<div class="it"><div><b>${e(x.nome)}</b><br><small>${R(x.preco)}${x.ncm?', NCM '+e(fncm(x.ncm)):''}</small>${BAD[x.ncm]?'<br><span class="s bad">NCM fora da tabela</span>':x.ncm.length!=8?'<br><span class="s bad">Falta o NCM</span>':!x.preco?'<br><span class="s bad">Falta o preço</span>':''}</div><button data-a="edpro" data-i="${x.id}">Editar</button></div>`).join('')||'<p class="em">Nenhum produto encontrado.</p>'}</div>${imp()}`},
+fcli(){const c=S.o||{uf:'SP',ie:true,nome:S.q};return`<h1 tabindex="-1">${S.o?'Editar cliente':'Novo cliente'}</h1><form id="f" class="box st" style="margin-top:18px" novalidate><div class="g"><label>Nome ou razão social<input id="nome" value="${e(c.nome)}" required></label><label>CPF ou CNPJ<input id="doc" value="${e(c.doc)}"></label><label>E-mail para receber as notas<input id="email" type="email" value="${e(c.email||'')}"></label><label>Cidade<input id="cid" value="${e(c.cid)}"></label><label>Estado<select id="uf">${opt(UF,c.uf)}</select></label><label>Tem inscrição estadual?<select id="ie">${opt([['1','Sim, é empresa contribuinte'],['0','Não, é consumidor final']],c.ie?'1':'0')}</select></label></div><p class="m">No sistema real, o CNPJ e o CEP preenchem nome e endereço sozinhos.</p><div class="bar" style="margin:0"><button type="button" data-a="volta">Voltar</button><button class="p">Salvar cliente</button></div></form>`},
+fpro(){const p=S.o||{nome:S.q,ncm:'',tipo:'rev',un:'UN',preco:0};return`<h1 tabindex="-1">${S.o?'Editar produto':'Novo produto'}</h1><form id="f" class="box st" style="margin-top:18px" novalidate><div class="g"><label>Nome do produto<input id="nome" value="${e(p.nome)}"></label><label>Preço (R$)<input id="preco" inputmode="decimal" value="${dec(p.preco)}"></label><label>NCM, com 8 números<input id="ncm" inputmode="numeric" value="${e(fncm(p.ncm))}"></label><label>Vendido por<select id="un">${opt([['UN','Unidade'],['KG','Quilo'],['CX','Caixa'],['MT','Metro'],['LT','Litro'],...(['UN','KG','CX','MT','LT'].includes(p.un)?[]:[[p.un,p.un]])],p.un)}</select></label><label>De onde vem?<select id="tipo">${opt(Object.entries(TP),p.tipo)}</select></label></div><p class="m">O NCM aparece na nota de compra do fornecedor. Com ele e a origem, o sistema sugere os outros códigos.</p><div class="bar" style="margin:0"><button type="button" data-a="volta">Voltar</button><button class="p">Salvar produto</button></div></form>`},
+contador(){
+ const ms=[...new Set([{t:Date.now()},...D.notes].map(n=>{const d=new Date(n.t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}))].sort().reverse(),m=ms.includes(S.mes)?S.mes:ms[0];S.mes=m;
+ const l=D.notes.filter(n=>{const d=new Date(n.t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')==m}),k=s=>l.filter(n=>n.status==s).length;
+ const lb=x=>new Date(+x.slice(0,4),+x.slice(5)-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ return`<h1 tabindex="-1">Pacote do contador</h1><div class="box st" style="margin-top:18px"><div class="g"><label>Mês<select id="mes">${opt(ms.map(x=>[x,lb(x)]),m)}</select></label><label>E-mail do contador<input id="mail" type="email" value="${e(D.mail||'contador@exemplo.com')}"></label></div><dl><dt>Notas autorizadas</dt><dd>${k('ok')}</dd><dt>Notas canceladas</dt><dd>${k('can')}</dd><dt>Esperando correção</dt><dd>${k('bad')}</dd><dt>Valor das vendas autorizadas</dt><dd class="n">${R(l.filter(n=>n.status=='ok'&&n.op=='venda').reduce((a,n)=>a+total(n),0))}</dd></dl>${k('bad')?`<p class="s bad">Corrija ${k('bad')==1?'a nota pendente':'as notas pendentes'} antes de fechar o mês.</p>`:''}<div><button class="p" data-a="pacote">Simular envio do pacote</button></div></div>
+ <div style="margin-top:30px"><h2>Configuração deste teste</h2><div class="list"><div class="it"><span>Ambiente</span><b>Simulação</b></div><div class="it"><span>Regime</span><b>Simples Nacional</b></div><div class="it"><span>Estado da empresa</span><b>São Paulo</b></div><div class="it"><span>Série e próximo número</span><b>Série 2, nº ${D.next}</b></div></div><div style="margin-top:14px">${S.rs?'<div class="row"><span>Apagar tudo o que você digitou?</span><button class="r" data-a="reset">Apagar e recomeçar</button><button class="t" data-a="nors">Não</button></div>':'<div class="row"><button data-a="limpa">Tirar os exemplos</button><button data-a="rs">Voltar aos dados de exemplo</button></div><p class="m" style="margin-top:8px">Tirar os exemplos mantém só o que você cadastrou ou importou.</p>'}</div></div>`}
+};
+const rows=()=>dr.items.map((i,k)=>{const p=P(i.p);return`<div class="item"><div><b>${e(p.nome)}</b></div><label>Qtd.<input id="q${k}" inputmode="decimal" value="${String(i.q).replace('.',',')}" data-k="${k}" data-f="q"></label><label>Preço (R$)<input id="pr${k}" inputmode="decimal" value="${dec(i.preco)}" data-k="${k}" data-f="preco"></label><span class="n" data-l="${k}">${R(Math.round(i.q*i.preco))}</span><button class="t r" data-a="tira" data-i="${k}" aria-label="Remover ${e(p.nome)}">✕</button></div>`}).join('');
+const imp=()=>{const cl=S.v=='clientes';return`<div class="box st" style="margin-top:28px"><h2>Traga o que está no Sebrae</h2><p>Comece pelos XMLs das notas: eles trazem clientes e produtos com NCM. Depois use os relatórios em Excel para completar o que faltar.</p>${S.rep?`<p class="msg" role="status">${e(S.rep)}</p>`:''}<div class="g"><label>1. XMLs das notas, soltos ou em ZIP<input id="xml" type="file" accept=".xml,.zip" multiple></label><label>2. Planilha de ${cl?'clientes':'produtos'}<input id="plan" type="file" accept=".xlsx,.xls,.ods,.csv,.txt,.dbf"></label></div><p class="m">A planilha pode ser Excel, CSV ou DBF. Ela precisa ter os nomes das colunas no topo: ${cl?'nome, CPF ou CNPJ, e-mail, cidade, UF':'nome ou descrição, preço, NCM, unidade'}. Os arquivos são lidos só neste navegador.</p></div>`};
+const lib=(g,u)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/'+u;x.onload=ok;x.onerror=no;document.head.append(x)});
+async function plan(f,cl){
+ await lib('XLSX','xlsx/0.18.5/xlsx.full.min.js');const buf=await f.arrayBuffer();let wb;
+ if(/\.(csv|txt)$/i.test(f.name)){let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('windows-1252').decode(buf)}wb=XLSX.read(t,{type:'string',raw:true})}else wb=XLSX.read(buf,{type:'array'});
+ const L=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true}),
+ pk=(h,...w)=>{for(const k of w){let i=h.findIndex(x=>x==k);if(i<0)i=h.findIndex(x=>x.startsWith(k));if(i>=0)return i}return -1};
+ const NM=cl?['nome','razao','cliente','fantasia']:['nome','descri','produto','mercadoria','item'];let h,at=-1;
+ for(let i=0;i<Math.min(L.length,20);i++){h=L[i].map(x=>norm(x).trim());if(pk(h,...NM)>=0&&h.filter(Boolean).length>1){at=i;break}}
+ if(at<0)return'Não achei os nomes das colunas na primeira linha. Nada foi importado.';
+ const g=(l,i)=>i<0?'':l[i],tx=(l,i)=>String(g(l,i)??'').trim(),nm=pk(h,...NM);let n=0,d=0,fa=0,co=0;
+ if(cl){const a=pk(h,'cnpj','cpf','doc'),m=pk(h,'email','e-mail'),c=pk(h,'cidade','municipio'),u=pk(h,'uf','estado'),ie=pk(h,'inscricao estadual','ie','insc');
+  for(const l of L.slice(at+1)){const nome=tx(l,nm);if(!nome)continue;const doc=tx(l,a),uf=tx(l,u).toUpperCase(),mail=tx(l,m),y=D.clients.find(y=>doc&&y.doc?dig(y.doc)==dig(doc):norm(y.nome)==norm(nome));if(y){d++;let z=0;if(!y.email&&EM.test(mail)){y.email=mail;z=1}if(!y.doc&&doc){y.doc=doc;z=1}co+=z;continue}if(!doc||!UF.includes(uf))fa++;D.clients.push({id:id(),nome,doc,email:EM.test(mail)?mail:'',cid:tx(l,c),uf:UF.includes(uf)?uf:'SP',ie:ie<0?dig(doc).length==14:/\d/.test(tx(l,ie))});n++}
+  save();return`Clientes importados: ${n}. Já existiam: ${d}${co?`, e ${co} com dados completados`:''}.${fa?` Sem CPF/CNPJ ou sem UF: ${fa}, confira no cadastro.`:''}`}
+ const pr=pk(h,'preco venda varejo','valor de venda varejo','valor venda varejo','venda varejo','varejo','preco de venda','preco venda','valor de venda','valor venda','vl venda','preco','valor','vl'),nc=pk(h,'ncm'),un=pk(h,'unidade','un','und');
+ for(const l of L.slice(at+1)){const nome=tx(l,nm);if(!nome)continue;const v=g(l,pr);let k=dig(tx(l,nc));if(k.length==7)k='0'+k;if(k.length!=8)k='';const preco=typeof v=='number'?Math.round(v*100):cents(v),y=D.products.find(y=>norm(y.nome)==norm(nome));if(y){d++;let z=0;if(!y.ncm&&k){y.ncm=k;z=1}if(!y.preco&&preco){y.preco=preco;z=1}co+=z;continue}if(!k||!preco)fa++;D.products.push({id:id(),nome,ncm:k,preco,un:(tx(l,un)||'UN').toUpperCase(),tipo:'rev'});n++}
+ save();return`Produtos importados: ${n}. Já existiam: ${d}${co?`, e ${co} com dados completados`:''}.${fa?` Sem NCM ou sem preço: ${fa}, complete antes de emitir.`:''} ${n?' Os novos entraram como “compro pronto e revendo”.':''}`}
+function draw(foc){
+ const a=document.activeElement,i=a&&a.id,p=i&&a.type!='file'?a.selectionStart:null;
+ if(S.v=='emitir'&&!dr)S.v='inicio';
+ V.innerHTML=W[S.v]();
+ const g=['clientes','produtos','contador'].includes(S.v)?S.v:S.v=='fcli'&&S.back!='emitir'?'clientes':S.v=='fpro'&&S.back!='emitir'?'produtos':'inicio';
+ $('nav').innerHTML='<b>Emissor</b>'+Object.keys(L).map(k=>`<button data-a="go" data-i="${k}"${k==g?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>${L[k]}</button>`).join('');
+ if(foc){scrollTo(0,0);V.querySelector('h1')?.focus({preventScroll:true})}
+ else if(i){const n=document.getElementById(i);if(n){n.focus();try{n.setSelectionRange(p,p)}catch{}}}
+}
+const go=(v,o={})=>{run++;S={v,q:'',...o};draw(1)};
+async function send(n){
+ go('enviando',{k:0});const me=run;
+ for(let k=0;k<3;k++){S.k=k;draw();await new Promise(r=>setTimeout(r,650));}
+ const b=n.items.some(i=>BAD[P(i.p).ncm]);n.status=b?'bad':'ok';if(!b)n.mail=C(n.cli).email||'';n.t=Date.now();save();
+ if(me!=run){toast(b?`Nota ${n.num} precisa de correção`:`Nota ${n.num} autorizada`);draw();return}
+ go(b?'erro':'pronta',{i:n.id});
+}
+const ck=()=>{if(!dr.items.length)return'Coloque pelo menos um produto';if(dr.items.some(x=>!(x.q>0)||!(x.preco>0)))return'Confira: há produto sem quantidade ou sem preço';const p=dr.items.map(i=>P(i.p)).find(p=>p.ncm.length!=8);return p?`Falta o NCM de ${p.nome}. Complete em Produtos`:''};
+const A={
+ go:i=>go(i),nova(){dr={step:1,op:'venda',cli:null,items:[],frete:0,pay:'Pix'};go('emitir')},
+ sair(){go('inicio')},op(i){dr.op=i;draw()},cli(i){dr.cli=i;draw()},
+ refex(){dr.ref='35'+'0'.repeat(42);draw()},
+ passo(i){i=+i;
+  if(i>1&&!dr.cli)return toast('Escolha o cliente para continuar');
+  if(i>1&&dr.op=='devolucao'&&dig(dr.ref).length!=44)return toast('A chave da nota de compra precisa ter 44 números');
+  if(i>2&&ck())return toast(ck());
+  dr.step=i;go('emitir')},
+ add(i){const x=dr.items.find(x=>x.p==i);x?x.q++:dr.items.push({p:i,q:1,preco:P(i).preco});draw();toast(P(i).nome+' na nota')},
+ tira(i){dr.items.splice(+i,1);draw()},
+ enviar(){if(ck())return toast(ck());const m=C(dr.cli).email;if(m&&!EM.test(m))return toast('Confira o e-mail do cliente');const{step,...x}=dr;const n={...x,id:id(),num:D.next++,t:Date.now(),status:'bad'};D.notes.unshift(n);dr=null;send(n)},
+ reenviar(){send(N(S.i))},corrigir:i=>go('erro',{i}),
+ fix(i){const v=dig($('#ncmfix').value);if(v.length!=8)return toast('O NCM precisa ter 8 números');if(BAD[v])return toast('Esse é o código que a Sefaz recusou');P(i).ncm=v;save();send(N(S.i))},
+ ver:i=>go('ver',{i}),zap:i=>go('zap',{i}),
+ repetir(i){const n=N(i);dr={step:3,op:n.op,cli:n.cli,items:n.items.map(x=>({...x})),frete:n.frete,pay:n.pay,ref:n.ref};go('emitir');toast('Cópia pronta. É só conferir e enviar')},
+ can(){S.can=1;draw()},nocan(){S.can=0;draw()},
+ cancela(i){const j=$('#just').value.trim();if(j.length<15)return toast('Explique um pouco mais: são pelo menos 15 letras');const n=N(i);n.status='can';n.just=j;save();go('ver',{i});toast('Nota cancelada nesta simulação')},
+ email(i){const m=$('#mz').value.trim();if(!EM.test(m))return toast('Confira o e-mail');const n=N(i);C(n.cli).email=n.mail=m;save();toast('Simulado: PDF e XML enviados para '+m)},
+ async copia(){try{await navigator.clipboard.writeText($('#msg').textContent);toast('Mensagem copiada')}catch{toast('Não deu para copiar. Selecione o texto e copie')}},
+ novocli:()=>go('fcli',{back:S.v,q:S.q}),novopro:()=>go('fpro',{back:S.v,q:S.q}),
+ edcli:i=>go('fcli',{o:C(i),back:'clientes'}),edpro:i=>go('fpro',{o:P(i),back:'produtos'}),volta:()=>go(S.back),
+ pacote(){const m=$('#mail').value.trim();if(!/^\S+@\S+\.\S+$/.test(m))return toast('Confira o e-mail do contador');D.mail=m;save();toast('Simulado: aqui sairia um e-mail com todos os XMLs do mês')},
+ limpa(){const x=seed(),k=l=>new Set(l.map(y=>y.id)),a=k(x.notes),c=k(x.clients),p=k(x.products);dr=null;D.notes=D.notes.filter(n=>!a.has(n.id)&&!c.has(n.cli)&&!n.items.some(i=>p.has(i.p)));D.clients=D.clients.filter(y=>!c.has(y.id));D.products=D.products.filter(y=>!p.has(y.id));save();go('produtos');toast('Exemplos retirados')},
+ rs(){S.rs=1;draw()},nors(){S.rs=0;draw()},reset(){D=seed();dr=null;save();go('inicio');toast('Dados de exemplo de volta')}
+};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.i)});
+document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset.f;
+ if(t.id=='q'){S.q=t.value;draw();return}
+ if(!f||!dr)return;
+ if(f=='email'){C(dr.cli).email=t.value.trim();save();return}
+ if(f=='ref'||f=='pay')dr[f]=f=='ref'?dig(t.value):t.value;
+ else if(f=='frete')dr.frete=cents(t.value);
+ else{const k=+t.dataset.k,x=dr.items[k];x[f]=f=='q'?num(t.value):cents(t.value);V.querySelector(`[data-l="${k}"]`).textContent=R(Math.round(x.q*x.preco))}
+ const T=V.querySelector('[data-tot]');if(T)T.textContent=R(total(dr))});
+document.addEventListener('submit',ev=>{ev.preventDefault();const g=i=>$('#'+i).value.trim(),cl=S.v=='fcli',ls=cl?D.clients:D.products;let o;
+ if(!g('nome'))return toast('Falta o nome');
+ if(cl){if(![11,14].includes(g('doc').replace(/[^0-9a-z]/gi,'').length))return toast('Confira o CPF (11 números) ou o CNPJ (14 caracteres)');if(!g('cid'))return toast('Falta a cidade');if(g('email')&&!EM.test(g('email')))return toast('Confira o e-mail');o={email:g('email'),nome:g('nome'),doc:g('doc'),cid:g('cid'),uf:g('uf'),ie:g('ie')=='1'}}
+ else{if(!(cents(g('preco'))>0))return toast('Falta o preço');if(dig(g('ncm')).length!=8)return toast('O NCM precisa ter 8 números');o={nome:g('nome'),preco:cents(g('preco')),ncm:dig(g('ncm')),un:g('un'),tipo:g('tipo')}}
+ const b=S.back;if(S.o)Object.assign(S.o,o);else{o.id=id();ls.push(o);if(b=='emitir'&&dr){cl?dr.cli=o.id:dr.items.push({p:o.id,q:1,preco:o.preco})}}
+ save();go(b);toast('Salvo')});
+document.addEventListener('change',async ev=>{const t=ev.target;
+ if(t.id=='mes'){S.mes=t.value;draw()}
+ if(t.id=='plan'&&t.files[0]){const cl=S.v=='clientes',st=S;let m;try{m=await plan(t.files[0],cl)}catch{m='Não consegui ler este arquivo. Confira se é uma planilha Excel, CSV ou DBF.'}st.rep=m;if(S==st)draw();toast(m.split('. ')[0]);return}
+ if(t.id!='xml'||!t.files.length)return;const st=S,tx=[],X=[];let c=0,p=0,bad=0;toast('Lendo os arquivos…');
+ for(const f of[...t.files]){try{if(/\.zip$/i.test(f.name)){await lib('JSZip','jszip/3.10.1/jszip.min.js');const z=await JSZip.loadAsync(f);for(const k of Object.values(z.files))if(!k.dir&&/\.xml$/i.test(k.name))tx.push(await k.async('string'))}else tx.push(await f.text())}catch{bad++}}
+ const g=(n,k)=>n?.getElementsByTagNameNS('*',k)[0]?.textContent||'';
+ for(const q of tx){const x=new DOMParser().parseFromString(q,'text/xml');if(g(x,'xNome')&&x.getElementsByTagNameNS('*','det').length&&x.getElementsByTagNameNS('*','dest').length)X.push(x);else bad++}
+ X.sort((a,b)=>g(b,'dhEmi').localeCompare(g(a,'dhEmi')));
+ for(const x of X){const d=x.getElementsByTagNameNS('*','dest')[0],doc=g(d,'CNPJ')||g(d,'CPF');
+  if(doc&&!D.clients.some(y=>dig(y.doc)==dig(doc))){const uf=g(d,'UF');D.clients.push({id:id(),nome:g(d,'xNome'),doc,email:g(d,'email'),cid:g(d,'xMun'),uf:UF.includes(uf)?uf:'SP',ie:g(d,'indIEDest')=='1'});c++}
+  for(const i of x.getElementsByTagNameNS('*','det')){const nome=g(i,'xProd'),ncm=dig(g(i,'NCM')),y=D.products.find(y=>norm(y.nome)==norm(nome));if(!nome)continue;if(y){if(!y.ncm)y.ncm=ncm;continue}const cf=g(i,'CFOP').slice(1);D.products.push({id:id(),nome,ncm,preco:Math.round(parseFloat(g(i,'vUnCom'))*100)||0,un:(g(i,'uCom')||'UN').toUpperCase(),tipo:['101','107'].includes(cf)?'fab':['405','404','403'].includes(cf)?'st':'rev'});p++}}
+ save();st.rep=`Notas lidas: ${X.length}. Clientes novos: ${c}. Produtos novos: ${p}.`+(bad?` Arquivos ignorados por não serem notas: ${bad}.`:'');if(S==st)draw();toast('Importação concluída')});
+draw();
+}
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+*.pfx
+*.p12
+*.pem
+*.key
+*.xml
+*.zip
+*.xls
+*.xlsx
+*.csv
+.env
+dados/
